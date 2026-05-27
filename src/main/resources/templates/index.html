@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>자료구조 과제 2 - 무기 다형성 시각화 웹앱</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* 타격 애니메이션 정의 */
+        @keyframes damageShake {
+            0% { transform: translate(0, 0) scale(1); filter: brightness(1); }
+            20% { transform: translate(-10px, 3px) rotate(-5deg) scale(0.95); filter: brightness(1.6) sepia(1) hue-rotate(-50deg) drop-shadow(0 0 20px rgba(239, 68, 68, 0.9)); }
+            40% { transform: translate(8px, -3px) rotate(5deg) scale(0.95); filter: brightness(1.6) sepia(1) hue-rotate(-50deg) drop-shadow(0 0 20px rgba(239, 68, 68, 0.9)); }
+            60% { transform: translate(-5px, -1px) rotate(-3deg); filter: brightness(1.3) drop-shadow(0 0 10px rgba(239, 68, 68, 0.5)); }
+            80% { transform: translate(4px, 1px) rotate(2deg); }
+            100% { transform: translate(0, 0) scale(1); filter: brightness(1); }
+        }
+        .hit-target {
+            animation: damageShake 0.4s ease-in-out;
+        }
+
+        /* UML 표준 상속 화살표를 위한 빈 삼각형 디자인 */
+        .uml-triangle {
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-bottom: 12px solid #64748b; /* slate-500 색상과 일치 */
+            background-color: transparent;
+            position: relative;
+        }
+        .uml-triangle::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: -8px;
+            width: 0;
+            height: 0;
+            border-left: 8px solid transparent;
+            border-right: 8px solid transparent;
+            border-bottom: 10px solid #0f172a; /* 부모 배경 slate-900 톤과 맞춘 내부 공백 효과 */
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col font-sans">
+
+    <header class="bg-slate-800 border-b border-slate-700 p-6 shadow-md">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div>
+                <h1 class="text-2xl font-bold text-amber-400"><i class="fa-solid fa-sitemap mr-2"></i>OOP 무기 상속 구조 & 다형성 시각화</h1>
+                <p class="text-sm text-slate-400 mt-1">체력이 40% 미만(HP 200 미만)이 되면 오른쪽의 노란색 화난 더미 이미지로 동적 변경됩니다.</p>
+            </div>
+            <div class="bg-slate-900/80 px-4 py-2 rounded-lg border border-slate-700 text-xs text-right">
+                <p><span class="text-slate-400">과제명:</span> OOP 기반 인터랙티브 웹앱 구현</p>
+                <p class="mt-1"><span class="text-slate-400">마감일:</span> 2026년 5. 31(일) 23:59</p>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <section class="lg:col-span-2 bg-slate-800/50 p-6 rounded-xl border border-slate-700 shadow-inner flex flex-col justify-between">
+            <h2 class="text-lg font-semibold mb-6 text-slate-300 border-b border-slate-700 pb-2"><i class="fa-solid fa-diagram-project mr-2 text-sky-400"></i>무기 클래스 계층 구조 (UML 기반)</h2>
+            
+            <div class="flex flex-col items-center gap-8 my-auto py-4">
+                
+                <div class="bg-slate-800/40 border-2 border-slate-600 w-64 p-4 rounded-lg shadow-md opacity-75 relative">
+                    <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-slate-600 text-slate-200 text-[10px] px-2 py-0.5 rounded-full uppercase font-mono tracking-wider font-bold">Abstract Class</div>
+                    <div class="text-center font-bold text-lg mt-1 text-slate-400">Weapon</div>
+                    <div class="border-t border-slate-700/60 my-2 pt-2 text-[11px] font-mono text-slate-500 space-y-0.5">
+                        <p># cost: int</p>
+                        <p># damage: int</p>
+                        <p># attackRange: float</p>
+                        <p># durability: float</p>
+                    </div>
+                    <div class="border-t border-slate-700/60 mt-2 pt-2 text-xs font-semibold text-slate-500 font-mono">
+                        <p class="line-through">+ Attack(enemy, times) <span class="text-[10px] text-rose-500">(구현 없음)</span></p>
+                    </div>
+                </div>
+
+                <div class="flex flex-col items-center -my-4">
+                    <i class="fa-solid fa-chevron-up text-slate-500 text-xs -mb-1"></i>
+                    <div class="h-8 w-0.5 border-r-2 border-dashed border-slate-500"></div>
+                    <span class="text-[10px] text-slate-500 font-mono mt-0.5">&lt;&lt;abstraction&gt;&gt;</span>
+                </div>
+
+                <div onclick="triggerPolymorphism('Gun')" class="cursor-pointer group bg-slate-800 border-2 border-sky-500 w-64 p-4 rounded-lg shadow-lg hover:shadow-sky-500/20 transition-all duration-300 transform hover:-translate-y-1">
+                    <div class="text-center font-bold text-lg text-sky-400">Gun</div>
+                    <div class="border-t border-slate-700 my-2 pt-2 text-[11px] font-mono text-slate-400 space-y-0.5">
+                        <p># ammo: int</p>
+                        <p># maxAmmo: int</p>
+                        <p># fireRate: float</p>
+                    </div>
+                    <div class="border-t border-slate-700 mt-2 pt-2 text-xs font-semibold text-emerald-400 font-mono space-y-0.5">
+                        <p>+ Attack(enemy, times) <span class="text-[10px] text-slate-500">(Overridden)</span></p>
+                        <p class="text-sky-300">+ Shoot(enemy, times)</p>
+                        <p class="text-slate-500">+ Reload()</p>
+                    </div>
+                </div>
+
+                <div class="w-full max-w-md flex flex-col items-center -mt-8 -mb-4">
+                    <div class="uml-triangle"></div>
+                    <div class="h-4 w-0.5 bg-slate-500"></div>
+                    <div class="h-0.5 w-full bg-slate-500 max-w-xs"></div>
+                    <div class="flex justify-between w-full max-w-xs">
+                        <div class="h-4 w-0.5 bg-slate-500"></div>
+                        <div class="h-4 w-0.5 bg-slate-500"></div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-8 w-full">
+                    
+                    <div onclick="triggerPolymorphism('HandGun')" class="cursor-pointer group bg-slate-800 border-2 border-purple-500 w-56 p-4 rounded-lg shadow-lg hover:shadow-purple-500/20 transition-all duration-300 transform hover:-translate-y-1">
+                        <div class="text-center font-bold text-base text-purple-400">HandGun</div>
+                        <div class="border-t border-slate-700 my-2 pt-2 text-[11px] font-mono text-slate-400 space-y-0.5">
+                            <p>- accuracy: float</p>
+                            <p>- recoil: float</p>
+                        </div>
+                        <div class="border-t border-slate-700 mt-2 pt-2 text-[11px] font-semibold text-emerald-400 font-mono">
+                            <p class="text-purple-300">+ Shoot(enemy, times) <span class="text-[9px] text-amber-500 font-bold">(Override)</span></p>
+                        </div>
+                    </div>
+
+                    <div onclick="triggerPolymorphism('MachineGun')" class="cursor-pointer group bg-slate-800 border-2 border-rose-500 w-56 p-4 rounded-lg shadow-lg hover:shadow-rose-500/20 transition-all duration-300 transform hover:-translate-y-1">
+                        <div class="text-center font-bold text-base text-rose-400">MachineGun</div>
+                        <div class="border-t border-slate-700 my-2 pt-2 text-[11px] font-mono text-slate-400 space-y-0.5">
+                            <p>- spread: float</p>
+                            <p>- recoil: float</p>
+                        </div>
+                        <div class="border-t border-slate-700 mt-2 pt-2 text-[11px] font-semibold text-emerald-400 font-mono">
+                            <p class="text-rose-300">+ Shoot(enemy, times) <span class="text-[9px] text-amber-500 font-bold">(Override)</span></p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+            <p class="text-center text-xs text-slate-500 mt-4"><i class="fa-solid fa-circle-info mr-1"></i> 하위 실체 무기 카드를 클릭하여 다형성(Polymorphism)을 구동하세요.</p>
+        </section>
+
+        <section class="flex flex-col gap-6">
+            
+            <div class="bg-slate-800 p-5 rounded-xl border border-slate-700 shadow-md flex flex-col items-center">
+                <h3 class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-3 w-full text-left"><i class="fa-solid fa-crosshairs mr-2 text-rose-500"></i>Target Dummy Graphic UI</h3>
+                
+                <div id="graphic-box-container" class="w-full rounded-lg p-4 my-2 flex flex-col items-center justify-center border border-slate-700 relative h-48 overflow-hidden transition-colors duration-300">
+                    <div id="dummy-graphic" class="transition-all duration-150 flex items-center justify-center w-36 h-36">
+                        <img id="dummy-img" src="" alt="Dummy" class="w-full h-full object-contain select-none pointer-events-none" />
+                    </div>
+                    <div id="damage-popup" class="absolute font-bold font-mono text-3xl text-rose-500 opacity-0 pointer-events-none transform translate-y-0 transition-all duration-300 z-20"></div>
+                </div>
+
+                <div class="w-full flex items-center justify-between mt-2 mb-1">
+                    <div class="flex items-center gap-2">
+                        <span class="text-sm font-bold text-slate-300" id="enemy-name">훈련용 허수아비</span>
+                        <span id="status-badge" class="bg-emerald-500/20 text-emerald-400 text-[10px] px-1.5 py-0.5 rounded font-bold">정상</span>
+                    </div>
+                    <span class="text-xs font-mono text-rose-400 font-bold" id="hp-text">HP: 500 / 500</span>
+                </div>
+                
+                <div class="w-full bg-slate-950 rounded-full h-3.5 overflow-hidden p-0.5 border border-slate-700">
+                    <div id="hp-bar" class="bg-gradient-to-r from-rose-600 to-red-400 h-full rounded-full transition-all duration-300" style="width: 100%"></div>
+                </div>
+                <div class="w-full flex justify-end mt-3">
+                    <button onclick="resetEnemy()" class="text-xs bg-slate-700 hover:bg-slate-600 text-slate-300 px-2.5 py-1 rounded transition-colors">
+                        <i class="fa-solid fa-rotate-left mr-1"></i> 더미 리셋
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-slate-800 p-5 rounded-xl border border-slate-700 shadow-md flex-1 flex flex-col min-h-[220px]">
+                <h3 class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-3"><i class="fa-solid fa-terminal mr-2 text-emerald-400"></i>Polymorphic Action Log</h3>
+                
+                <div id="log-container" class="bg-slate-950 font-mono text-xs p-3 rounded-lg flex-1 overflow-y-auto space-y-2 border border-slate-900 max-h-[220px]">
+                    <div class="text-slate-500">// 시스템 준비 완료. 하위 상속 노드를 클릭하세요.</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-slate-950 border-t border-slate-800 py-4 px-6 text-center text-xs text-slate-500">
+        <p>© 2026 Data Structures Course - Object-Oriented Programming Assignment 2</p>
+    </footer>
+
+    <script>
+        let enemyHp = 500;
+        const maxHp = 500;
+
+        // 프로젝트 폴더 내 이미지의 파일 상대 경로 (B방식 절대경로 포맷 유지)
+        const IMG_LEFT_WHITE = "/dummy_white-removebg.png";
+        const IMG_RIGHT_YELLOW = "/dummy_yellow-removebg.png";
+
+        function logMessage(className, methodName, actionDesc, damage, detail) {
+            const container = document.getElementById('log-container');
+            const colorMap = { 'Gun': 'text-sky-400', 'HandGun': 'text-purple-400', 'MachineGun': 'text-rose-400' };
+            const classColor = colorMap[className] || 'text-slate-200';
+
+            const logEntry = document.createElement('div');
+            logEntry.className = "border-b border-slate-900 pb-2";
+            logEntry.innerHTML = `
+                <div class="flex justify-between items-center">
+                    <span class="${classColor} font-bold">[${className}]</span>
+                    <span class="text-emerald-500 font-semibold">${methodName}</span>
+                </div>
+                <p class="text-slate-300 mt-0.5">${actionDesc}</p>
+                <div class="flex justify-between text-[11px] text-slate-400 mt-1 italic">
+                    <span>${detail}</span>
+                    <span class="text-rose-400 font-bold font-mono">-${damage} HP</span>
+                </div>
+            `;
+            container.appendChild(logEntry);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function playHitAnimation(damage) {
+            const dummy = document.getElementById('dummy-graphic');
+            const popup = document.getElementById('damage-popup');
+
+            dummy.classList.remove('hit-target');
+            void dummy.offsetWidth; 
+            dummy.classList.add('hit-target');
+
+            popup.innerText = `-${damage}`;
+            popup.style.color = damage >= 50 ? '#f43f5e' : '#fb7185';
+            popup.className = "absolute font-bold font-mono text-3xl z-30 opacity-100 transform -translate-y-12 transition-all duration-300";
+            
+            setTimeout(() => {
+                popup.className = "absolute font-bold font-mono text-2xl opacity-0 transform translate-y-0 transition-all duration-300 z-30";
+            }, 300);
+        }
+
+        function triggerPolymorphism(selectedClass) {
+            if (enemyHp <= 0) {
+                alert("허수아비가 이미 완파되었습니다! '더미 리셋' 버튼을 클릭하세요.");
+                return;
+            }
+
+            let damage = 0;
+            let actionDesc = "";
+            let detail = "";
+            let methodName = "";
+            const dummyName = "훈련용 허수아비";
+
+            switch(selectedClass) {
+                case 'Gun':
+                    methodName = "Attack(enemy, times) ➡️ Shoot(enemy, 1)";
+                    damage = 30;
+                    actionDesc = "부모 Gun 객체의 Attack 메서드가 내부 Shoot 메커니즘을 1회 가동합니다.";
+                    detail = "매개변수: enemy=" + dummyName + ", times=1";
+                    break;
+                    
+                case 'HandGun':
+                    methodName = "Shoot(enemy, times)";
+                    const isCritical = Math.random() > 0.4;
+                    if (isCritical) {
+                        damage = 60;
+                        actionDesc = "⚡ [CRITICAL] 오버라이딩된 HandGun.Shoot() 호출! 헤드샷을 명중했습니다.";
+                        detail = "매개변수: enemy=" + dummyName + ", times=1 (accuracy 고효율 반영)";
+                    } else {
+                        damage = 25;
+                        actionDesc = "오버라이딩된 HandGun.Shoot() 호출! 타겟 정밀 사격을 실행합니다.";
+                        detail = "매개변수: enemy=" + dummyName + ", times=1 (recoil 반동 제어)";
+                    }
+                    break;
+                    
+                case 'MachineGun':
+                    const burstCount = Math.floor(Math.random() * 3) + 3; 
+                    methodName = `Shoot(enemy, times) ➡️ [${burstCount}점사]`;
+                    damage = burstCount * 12;
+                    actionDesc = `🔥 오버라이딩된 MachineGun.Shoot() 호출! 타겟에게 점사 연사를 퍼붓습니다.`;
+                    detail = `매개변수: enemy=${dummyName}, times=${burstCount} (spread 탄착군 반영)`;
+                    break;
+            }
+
+            enemyHp = Math.max(0, enemyHp - damage);
+            updateEnemyUI();
+            playHitAnimation(damage);
+            logMessage(selectedClass, methodName, actionDesc, damage, detail);
+        }
+
+        function updateEnemyUI() {
+            const hpText = document.getElementById('hp-text');
+            const hpBar = document.getElementById('hp-bar');
+            const enemyName = document.getElementById('enemy-name');
+            const dummyImg = document.getElementById('dummy-img');
+            const badge = document.getElementById('status-badge');
+            const boxContainer = document.getElementById('graphic-box-container');
+
+            const hpRatio = enemyHp / maxHp;
+            hpText.innerText = `HP: ${enemyHp} / ${maxHp}`;
+            hpBar.style.width = `${hpRatio * 100}%`;
+
+            if (enemyHp <= 0) {
+                enemyName.innerHTML = "💀 훈련용 허수아비 (파괴됨)";
+                enemyName.classList.add("text-slate-500", "line-through");
+                badge.innerText = "파괴됨";
+                badge.className = "bg-slate-700 text-slate-400 text-[10px] px-1.5 py-0.5 rounded font-bold";
+                
+                dummyImg.src = IMG_RIGHT_YELLOW;
+                dummyImg.className = "w-full h-full object-contain transform scale-100 opacity-30 grayscale select-none pointer-events-none";
+                boxContainer.style.backgroundColor = "#0f1123";
+            } else if (hpRatio < 0.4) {
+                badge.innerText = "위험 (40% 미만)";
+                badge.className = "bg-rose-500/20 text-rose-400 text-[10px] px-1.5 py-0.5 rounded font-bold";
+                
+                dummyImg.src = IMG_RIGHT_YELLOW; 
+                dummyImg.className = "w-full h-full object-contain transform scale-100 transition-all duration-200 select-none pointer-events-none";
+                boxContainer.style.backgroundColor = "#0f1123";
+            } else {
+                badge.innerText = "정상";
+                badge.className = "bg-emerald-500/20 text-emerald-400 text-[10px] px-1.5 py-0.5 rounded font-bold";
+                
+                dummyImg.src = IMG_LEFT_WHITE;
+                dummyImg.className = "w-full h-full object-contain transform scale-110 transition-all duration-200 select-none pointer-events-none";
+                boxContainer.style.backgroundColor = "#000000";
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            resetEnemy();
+        });
+
+        function resetEnemy() {
+            enemyHp = maxHp;
+            const enemyName = document.getElementById('enemy-name');
+            
+            enemyName.innerHTML = "훈련용 허수아비";
+            enemyName.className = "text-sm font-bold text-slate-300";
+            
+            updateEnemyUI();
+            document.getElementById('log-container').innerHTML = '<div class="text-slate-500">// 시스템 복구 완료. 왼쪽 기본 더미 리소스로 초기화되었습니다.</div>';
+        }
+    </script>
+</body>
+</html>
